@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1a2428">
+<title>Первая смена</title>
+<style>
+:root{
+  --bg:#0f1618;--ink:#f3efe6;--muted:#8a9b95;--teal:#5aaa9a;--teal2:#8ecfc0;
+  --sand:#e8dcc8;--clay:#c4785a;--line:rgba(232,220,200,.16);
+  --danger:#c45a5a;--ok:#6bbf8a;--alert:#e8a060;
+  --safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--ink);font:15px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:active{transform:scale(.97)}
+.app{height:100%;display:flex;flex-direction:column;padding-top:var(--safe-t)}
+.view{position:relative;flex:1;min-height:0;background:#0a1012;overflow:hidden}
+.bg-layer{position:absolute;inset:0;transition:opacity .5s}
+.shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.4) 0%,transparent 22%,transparent 55%,rgba(0,0,0,.7) 100%);pointer-events:none}
+
+/* ===== BACKGROUNDS ===== */
+.ward-bg{background:linear-gradient(180deg,#2c383c 0%,#1e282c 45%,#141c1e 100%)}
+.ward-bg:before{content:"";position:absolute;left:6%;top:8%;width:32%;height:42%;background:linear-gradient(160deg,#3d4a4e,#2a3539);border:5px solid #4a575c;border-radius:4px;box-shadow:inset 0 0 20px rgba(0,0,0,.3)}
+.ward-bg:after{content:"";position:absolute;right:8%;bottom:18%;width:55%;height:38%;background:linear-gradient(170deg,#4a3d2e,#32281c);border:6px solid #5c4d3a;border-radius:8px;box-shadow:0 12px 40px rgba(0,0,0,.45)}
+
+.post-bg{background:linear-gradient(180deg,#1e2a2e 0%,#152022 55%,#0e1618 100%)}
+.post-bg:before{content:"";position:absolute;left:12%;top:15%;width:60%;height:32%;background:#243238;border:4px solid #3a4a50;border-radius:5px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.post-bg:after{content:"";position:absolute;right:10%;top:22%;width:18%;height:22%;background:#1a2428;border:3px solid #2a383c;border-radius:4px}
+
+.proc-bg{background:linear-gradient(180deg,#d8e4dc 0%,#c5d4cc 40%,#a8b8b0 40%,#7a8e84 100%)}
+.proc-bg:before{content:"";position:absolute;left:6%;top:8%;width:30%;height:45%;background:#eaf2ec;border:6px solid #c8d4cc;border-radius:4px}
+.proc-bg:after{content:"";position:absolute;right:7%;bottom:16%;width:50%;height:32%;background:#c8b8a0;border:5px solid #a89880;border-radius:10px}
+
+.hall-bg{background:linear-gradient(180deg,#2a3236 0%,#1a2226 60%,#12181a 100%)}
+.hall-bg:before{content:"";position:absolute;left:0;top:30%;width:100%;height:3px;background:rgba(255,255,255,.04)}
+.hall-bg:after{content:"";position:absolute;left:25%;top:20%;width:12%;height:55%;background:linear-gradient(90deg,#1e262a,#252e32);border:3px solid #323c40;border-radius:3px}
+
+/* ===== PATIENT SPRITE ===== */
+.patient-wrap{
+  position:absolute;right:11%;bottom:20%;width:210px;height:160px;
+  z-index:4;pointer-events:none;opacity:0;transition:opacity .4s;
+}
+.patient-wrap.show{opacity:1}
+.bed{
+  position:absolute;bottom:0;left:0;width:100%;height:70px;
+  background:linear-gradient(180deg,#d8c8b0,#c4b090);
+  border:4px solid #a89070;border-radius:10px 10px 6px 6px;
+  box-shadow:0 10px 28px rgba(0,0,0,.4);
+}
+.bed:before{
+  content:"";position:absolute;top:-18px;left:8%;width:84%;height:28px;
+  background:linear-gradient(180deg,#e8e0d0,#d0c4b0);
+  border:3px solid #b8a888;border-radius:8px 8px 0 0;
+}
+.pillow{
+  position:absolute;top:-8px;left:12%;width:55px;height:22px;
+  background:#e8e4d8;border:2px solid #c8c0b0;border-radius:50%;
+  transform:rotate(-8deg);
+}
+.body{
+  position:absolute;bottom:28px;left:22%;width:110px;height:48px;
+  background:linear-gradient(180deg,#e8d4c0,#d4b8a0);
+  border-radius:40% 40% 20% 20%;
+  animation:breathe 3.8s ease-in-out infinite;
+}
+@keyframes breathe{
+  0%,100%{transform:scaleY(1)}
+  50%{transform:scaleY(1.04)}
+}
+.head{
+  position:absolute;bottom:58px;left:28%;width:52px;height:52px;
+  background:linear-gradient(145deg,#e8c4a8,#c49a78);
+  border-radius:50%;border:3px solid #f0e6d8;
+  box-shadow:0 4px 12px rgba(0,0,0,.25);
+  animation:breathe 3.8s ease-in-out infinite;
+}
+.eye{
+  position:absolute;width:7px;height:6px;background:#3a3028;border-radius:50%;
+  top:20px;
+}
+.eye.l{left:12px}.eye.r{right:12px}
+.mouth{
+  position:absolute;left:50%;transform:translateX(-50%);
+  top:32px;width:16px;height:6px;
+  border-bottom:2.5px solid #8a6050;border-radius:50%;
+}
+.head.anxious .mouth{width:12px;border-radius:30%;top:33px}
+.head.calm .mouth{width:18px;border-bottom:2.5px solid #7a5040}
+.head.closed .eye{height:2px;top:22px;border-radius:1px}
+
+/* ===== UI ===== */
+.topbar{position:absolute;top:0;left:0;right:0;z-index:8;display:flex;justify-content:space-between;padding:10px 12px;pointer-events:none;gap:8px}
+.topbar>*{pointer-events:auto}
+.chip{background:rgba(12,18,20,.9);border:1px solid var(--line);border-radius:11px;padding:7px 11px;font-size:12px;backdrop-filter:blur(10px)}
+.chip b{color:var(--teal2);display:block;font-size:10px;letter-spacing:.07em;text-transform:uppercase;margin-bottom:1px}
+.clock{color:var(--sand)}
+.trust-wrap{min-width:90px}
+.trust-bar{height:6px;background:rgba(255,255,255,.1);border-radius:4px;margin-top:4px;overflow:hidden}
+.trust-fill{height:100%;background:var(--teal);border-radius:4px;transition:width .5s,background .3s}
+.trust-fill.low{background:var(--clay)}
+.trust-fill.mid{background:var(--alert)}
+.sound-btn{width:36px;height:36px;border-radius:50%;background:rgba(12,18,20,.9);border:1px solid var(--line);display:grid;place-items:center;font-size:14px}
+
+.hot{
+  position:absolute;z-index:6;min-width:48px;min-height:48px;border-radius:50%;
+  background:rgba(94,170,154,.12);border:2px solid rgba(142,207,192,.45);
+  display:grid;place-items:center;animation:bob 2.8s ease-in-out infinite;transition:all .2s;
+}
+.hot:hover,.hot:focus{border-color:var(--sand);background:rgba(200,180,120,.2);transform:scale(1.08)}
+.hot.alert{border-color:var(--alert);background:rgba(232,160,96,.22);animation:pulse 1s ease-in-out infinite}
+.hot i{width:8px;height:8px;border-radius:50%;background:var(--teal2);box-shadow:0 0 12px var(--teal2)}
+.hot.alert i{background:var(--alert);box-shadow:0 0 14px var(--alert)}
+.hot small{position:absolute;top:100%;margin-top:3px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:11px;background:rgba(12,18,20,.92);padding:3px 9px;border-radius:7px;color:var(--sand);pointer-events:none}
+@keyframes bob{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.12);opacity:.85}}
+
+.event-banner{position:absolute;top:70px;left:12px;right:12px;z-index:9;background:rgba(40,28,18,.96);border:1px solid rgba(232,160,96,.55);border-radius:12px;padding:12px 14px;display:none;animation:slideIn .35s ease}
+.event-banner.on{display:block}
+.event-banner b{color:var(--alert);display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+@keyframes slideIn{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:translateY(0)}}
+
+.dock{
+  background:linear-gradient(180deg,transparent,rgba(10,14,16,.97) 14%);
+  padding:10px 12px calc(10px + var(--safe-b));
+  max-height:52vh;display:flex;flex-direction:column;gap:8px;z-index:10;
+}
+.line{background:rgba(16,24,28,.96);border:1px solid var(--line);border-radius:14px;padding:12px 14px;position:relative;min-height:76px}
+.line.urgent{border-color:rgba(232,160,96,.55);background:rgba(40,28,18,.95)}
+.line .who{font-size:11px;color:var(--teal2);letter-spacing:.09em;text-transform:uppercase;margin-bottom:4px}
+.line.urgent .who{color:var(--alert)}
+.line .say{font-size:15px;line-height:1.5}
+.row{display:flex;gap:6px;flex-wrap:wrap}
+.act{
+  flex:1;min-width:148px;text-align:left;padding:11px 13px;border-radius:12px;
+  background:rgba(22,32,36,.95);border:1px solid rgba(94,170,154,.22);transition:border-color .15s;
+}
+.act b{display:block;font-size:13.5px;margin-bottom:2px}
+.act span{display:block;font-size:11.5px;color:var(--muted)}
+.act:hover{border-color:var(--teal2)}
+.act.danger{border-color:rgba(196,90,90,.45)}
+.act.danger b{color:#e8a0a0}
+.act.urgent{border-color:rgba(232,160,96,.5)}
+.act.urgent b{color:#e8c090}
+.nav{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.nav button{padding:9px 3px;font-size:11px;border-radius:10px;background:rgba(22,32,36,.9);border:1px solid var(--line);color:var(--muted)}
+.nav button.here{color:var(--sand);border-color:var(--sand);background:rgba(200,180,120,.12)}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{padding:10px 14px;border-radius:11px;font-weight:600;font-size:13px;background:rgba(94,170,154,.18);border:1px solid rgba(94,170,154,.4);color:var(--teal2)}
+.btn.main{background:var(--teal);color:#0c1816;border-color:var(--teal)}
+.btn.soft{background:transparent;border-color:var(--line);color:var(--muted)}
+
+.cover{position:fixed;inset:0;z-index:40;background:rgba(8,12,14,.97);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+.cover.hid{display:none}
+.cover h1{font-size:26px;margin:10px 0 6px;letter-spacing:.03em}
+.cover p{color:var(--muted);max-width:360px;margin-bottom:18px;line-height:1.55}
+.logo{width:64px;height:64px;border-radius:50%;border:2px solid var(--teal2);display:grid;place-items:center;font-size:28px}
+
+.modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.78);display:none;align-items:flex-end;justify-content:center;padding:12px;padding-bottom:calc(12px + var(--safe-b))}
+.modal.on{display:flex}
+.sheet{width:100%;max-width:480px;max-height:78vh;overflow:auto;background:#152022;border:1px solid var(--line);border-radius:16px;padding:16px}
+.sheet h2{font-size:18px;margin-bottom:12px}
+.item{padding:11px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:13.5px}
+.item b{display:block;color:var(--sand);margin-bottom:3px}
+.item p{color:var(--muted);line-height:1.45}
+.toast{position:fixed;top:calc(var(--safe-t)+58px);left:50%;transform:translateX(-50%);background:#1e302c;border:1px solid var(--teal);color:var(--teal2);padding:10px 16px;border-radius:99px;font-size:13px;z-index:30;display:none;max-width:92vw;text-align:center}
+.toast.on{display:block}
+.toast.warn{border-color:var(--clay);color:#e8c4a8;background:#2a221c}
+.toast.bad{border-color:var(--danger);color:#e8a0a0;background:#2a1a1a}
+.toast.alert{border-color:var(--alert);color:#e8c090;background:#2a2218}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="view" id="view">
+    <div class="bg-layer ward-bg" id="bgLayer"></div>
+    <div class="shade"></div>
+
+    <div class="patient-wrap" id="patientWrap">
+      <div class="bed"></div>
+      <div class="pillow"></div>
+      <div class="body"></div>
+      <div class="head" id="pHead">
+        <div class="eye l"></div>
+        <div class="eye r"></div>
+        <div class="mouth"></div>
+      </div>
+    </div>
+
+    <div class="topbar">
+      <div class="chip"><b>Место</b><span id="placeTitle">Палата 204</span></div>
+      <div class="chip clock"><b>Время</b><span id="clock">07:40</span></div>
+      <div class="chip trust-wrap">
+        <b>Доверие</b>
+        <div class="trust-bar"><div class="trust-fill" id="trustFill" style="width:42%"></div></div>
+      </div>
+      <button class="sound-btn" id="soundBtn" onclick="toggleSound()">🔊</button>
+    </div>
+
+    <div class="event-banner" id="eventBanner">
+      <b id="eventTitle">Событие</b>
+      <div id="eventText"></div>
+    </div>
+    <div id="hots"></div>
+  </div>
+
+  <div class="dock">
+    <div class="line" id="dialogue">
+      <div class="who" id="who">Старшая</div>
+      <div class="say" id="say">Доброе утро. Сегодня твоя первая самостоятельная смена. Пациентка в 204 — Мария Сергеевна. Жалуется на головокружение. Начни с неё.</div>
+    </div>
+    <div class="row" id="acts"></div>
+    <div class="bar">
+      <button class="btn soft" onclick="openLog()">Журнал</button>
+      <button class="btn soft" onclick="openCard()">Карта</button>
+      <div style="flex:1"></div>
+      <button class="btn" onclick="tryEnd()">Закончить смену</button>
+    </div>
+    <div class="nav">
+      <button data-loc="ward" class="here" onclick="go('ward')">Палата</button>
+      <button data-loc="post" onclick="go('post')">Пост</button>
+      <button data-loc="proc" onclick="go('proc')">Процедурная</button>
+      <button data-loc="hall" onclick="go('hall')">Коридор</button>
+    </div>
+  </div>
+</div>
+
+<div class="cover" id="cover">
+  <div class="logo">🩺</div>
+  <h1>Первая смена</h1>
+  <p>Ты — медсестра. Первая самостоятельная смена в терапевтическом отделении.<br><br>Здесь нет правильных ответов «как в тесте». Есть пациентка, время и то, как ты реагируешь.</p>
+  <button class="btn main" onclick="startShift()">Войти в отделение</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="modal" id="logModal">
+  <div class="sheet">
+    <h2>Журнал наблюдений</h2>
+    <div id="logList"></div>
+    <button class="btn soft" style="margin-top:12px;width:100%" onclick="closeLog()">Закрыть</button>
+  </div>
+</div>
+
+<div class="modal" id="cardModal">
+  <div class="sheet">
+    <h2>Карта пациента</h2>
+    <div id="cardContent"></div>
+    <button class="btn soft" style="margin-top:12px;width:100%" onclick="closeCard()">Закрыть</button>
+  </div>
+</div>
+
+<script>
+/* ===== AUDIO ===== */
+let audioCtx=null,gainNode=null,soundOn=false;
+function initAudio(){
+  if(audioCtx)return;
+  audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+  const bufferSize=2*audioCtx.sampleRate;
+  const buffer=audioCtx.createBuffer(1,bufferSize,audioCtx.sampleRate);
+  const data=buffer.getChannelData(0);
+  let last=0;
+  for(let i=0;i<bufferSize;i++){
+    const white=Math.random()*2-1;
+    last=(last+0.02*white)/1.02;
+    data[i]=last*2.5;
+  }
+  const noise=audioCtx.createBufferSource();
+  noise.buffer=buffer;noise.loop=true;
+  const filter=audioCtx.createBiquadFilter();
+  filter.type="lowpass";filter.frequency.value=480;filter.Q.value=0.6;
+  gainNode=audioCtx.createGain();gainNode.gain.value=0;
+  noise.connect(filter);filter.connect(gainNode);gainNode.connect(audioCtx.destination);
+  noise.start();
+}
+function toggleSound(){
+  initAudio();
+  soundOn=!soundOn;
+  const btn=document.getElementById("soundBtn");
+  if(soundOn){
+    if(audioCtx.state==="suspended")audioCtx.resume();
+    gainNode.gain.linearRampToValueAtTime(0.04,audioCtx.currentTime+1.2);
+    btn.textContent="🔊";
+  }else{
+    gainNode.gain.linearRampToValueAtTime(0,audioCtx.currentTime+0.6);
+    btn.textContent="🔇";
+  }
+}
+function playAlertTone(){
+  if(!soundOn||!audioCtx)return;
+  const osc=audioCtx.createOscillator();
+  const g=audioCtx.createGain();
+  osc.type="triangle";osc.frequency.value=440;g.gain.value=0.05;
+  osc.connect(g);g.connect(audioCtx.destination);
+  osc.start();
+  osc.frequency.linearRampToValueAtTime(520,audioCtx.currentTime+0.15);
+  g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+0.5);
+  osc.stop(audioCtx.currentTime+0.55);
+}
+
+/* ===== DATA ===== */
+const TIMES=["07:40","07:55","08:15","08:40","09:05","09:35","10:10","10:45","11:20","12:00","12:40","13:20","14:00","14:45","15:30","16:10"];
+const patient={
+  name:"Мария Сергеевна",
+  short:"Мария С.",
+  age:52,
+  room:"204",
+  diagnosis:"Гипертоническая болезнь 2 ст., криз купирован. Головокружение.",
+  allergies:"Нет",
+  fallRisk:"Высокий",
+  orders:"Контроль АД и пульса. Режим — с помощью при вставании.",
+  trust:42,
+  mood:"тревожна",
+  told:{dizzy:false,toilet:false,night:false,lonely:false},
+  vitals:null,
+  dizzyEpisode:false
+};
+
+let S={
+  loc:"ward",t:0,log:[],talking:false,hygiene:false,identified:false,
+  fallTalk:false,started:false,eventActive:null,eventResolved:new Set(),
+  actions:new Set(),phoneCalled:false,ignoredCall:false,timeTimer:null,eventTimer:null,
+  satWithHer:false
+};
+
+/* ===== HELPERS ===== */
+function toast(m,type){
+  const e=document.getElementById("toast");
+  e.textContent=m;
+  e.className="toast on"+(type?" "+type:"");
+  setTimeout(()=>e.classList.remove("on"),2800);
+}
+function say(who,text,urgent){
+  document.getElementById("who").textContent=who;
+  document.getElementById("say").textContent=text;
+  document.getElementById("dialogue").className="line"+(urgent?" urgent":"");
+}
+function setClock(){document.getElementById("clock").textContent=TIMES[Math.min(S.t,TIMES.length-1)];}
+function tickTime(n=1){S.t=Math.min(TIMES.length-1,S.t+n);setClock();}
+function updateTrust(){
+  const t=patient.trust;
+  const fill=document.getElementById("trustFill");
+  fill.style.width=t+"%";
+  fill.className="trust-fill"+(t<35?" low":t<55?" mid":"");
+  // face
+  const head=document.getElementById("pHead");
+  head.className="head";
+  if(t<35)head.classList.add("anxious");
+  else if(t>65)head.classList.add("calm");
+  if(patient.mood==="закрыта")head.classList.add("closed");
+}
+function changeTrust(delta,msg){
+  patient.trust=Math.max(0,Math.min(100,patient.trust+delta));
+  if(patient.trust>70)patient.mood="спокойнее";
+  else if(patient.trust>52)patient.mood="немного спокойнее";
+  else if(patient.trust<30)patient.mood="закрыта";
+  else if(patient.trust<42)patient.mood="насторожена";
+  else patient.mood="тревожна";
+  updateTrust();
+  if(msg)toast(msg,delta<0?"warn":null);
+}
+function addLog(title,body){S.log.unshift({title,body,time:TIMES[Math.min(S.t,TIMES.length-1)]});}
+function did(id){return S.actions.has(id);}
+function doAction(id){S.actions.add(id);}
+
+/* ===== LOCATIONS ===== */
+function go(loc){
+  if(S.eventActive&&S.eventActive.forceLoc&&loc!==S.eventActive.forceLoc){
+    toast("Сейчас важнее другое","alert");return;
+  }
+  S.loc=loc;
+  S.talking=false;
+  document.getElementById("patientWrap").classList.toggle("show",loc==="ward");
+  document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("here",b.getAttribute("data-loc")===loc));
+  const layer=document.getElementById("bgLayer");
+  layer.className="bg-layer "+({ward:"ward-bg",post:"post-bg",proc:"proc-bg",hall:"hall-bg"}[loc]);
+  const titles={ward:"Палата 204",post:"Сестринский пост",proc:"Процедурная",hall:"Коридор"};
+  document.getElementById("placeTitle").textContent=titles[loc];
+
+  if(!S.eventActive){
+    say("Вы",{
+      ward:"Палата. Тихо. Мария Сергеевна лежит, смотрит в окно.",
+      post:"Пост. Карты, журнал, телефон. Пахнет кофе и бумагой.",
+      proc:"Процедурная. Пахнет антисептиком. Холодно и чисто.",
+      hall:"Коридор. Приглушённый свет. Где-то капает кран."
+    }[loc]);
+  }
+  renderHots();
+  renderActs();
+}
+
+function renderHots(){
+  const box=document.getElementById("hots");
+  box.innerHTML="";
+  let list=[];
+  if(S.loc==="ward"){
+    list=[
+      {id:"bed",x:"58%",y:"52%",l:"Мария Сергеевна"},
+      {id:"stand",x:"24%",y:"58%",l:"Тумбочка"},
+      {id:"win",x:"14%",y:"30%",l:"Окно"},
+      {id:"floor",x:"38%",y:"78%",l:"Пол"},
+      {id:"call",x:"68%",y:"44%",l:"Кнопка вызова"},
+      {id:"chair",x:"78%",y:"62%",l:"Стул"}
+    ];
+    if(S.eventActive&&S.eventActive.id==="dizzy")list[0].alert=true;
+  }else if(S.loc==="post"){
+    list=[
+      {id:"chart",x:"38%",y:"50%",l:"История болезни"},
+      {id:"phone",x:"70%",y:"42%",l:"Телефон"},
+      {id:"notes",x:"26%",y:"58%",l:"Журнал"},
+      {id:"coffee",x:"55%",y:"62%",l:"Кружка"}
+    ];
+    if(S.eventActive&&S.eventActive.id==="phone")list[1].alert=true;
+  }else if(S.loc==="proc"){
+    list=[
+      {id:"sink",x:"15%",y:"36%",l:"Раковина"},
+      {id:"tray",x:"50%",y:"54%",l:"Лоток"},
+      {id:"cabinet",x:"78%",y:"40%",l:"Шкаф"}
+    ];
+  }else{
+    list=[
+      {id:"door204",x:"28%",y:"48%",l:"Дверь 204"},
+      {id:"board",x:"62%",y:"32%",l:"Доска"},
+      {id:"cart",x:"78%",y:"58%",l:"Тележка"},
+      {id:"windowHall",x:"12%",y:"40%",l:"Окно в конце"}
+    ];
+  }
+  list.forEach(h=>{
+    const b=document.createElement("button");
+    b.className="hot"+(h.alert?" alert":"");
+    b.style.left=h.x;b.style.top=h.y;
+    b.innerHTML=`<i></i><small>${h.l}</small>`;
+    b.onclick=()=>clickObj(h.id);
+    box.appendChild(b);
+  });
+}
+
+function clickObj(id){
+  if(S.eventActive){
+    if(S.eventActive.id==="dizzy"&&id==="bed"){resolveDizzy();return;}
+    if(S.eventActive.id==="phone"&&id==="phone"){resolvePhone();return;}
+  }
+
+  if(id==="bed"){
+    S.talking=true;
+    document.getElementById("patientWrap").classList.add("show");
+    if(!S.identified){
+      say(patient.name,"Здравствуйте… Вы сегодня со мной будете? Мне с утра неспокойно.");
+    }else if(!did("listened")){
+      say(patient.name,"Когда встаю — всё плывёт. Особенно утром. И слабость…");
+    }else{
+      say(patient.name,patient.trust>60?"Я вас слушаю. Присаживайтесь, если хотите.":patient.trust>45?"Ну… если что-то нужно.":"…Да?");
+    }
+    renderActs();
+    return;
+  }
+  if(id==="stand"){
+    say("Тумбочка","Вода, очки, кнопка вызова сверху. Тапочки стоят ровно у кровати.");
+    addLog("Тумбочка","Всё в пределах досягаемости. Порядок.");
+    return;
+  }
+  if(id==="win"){
+    say("Вы","Светлый зимний день. В палате тепло. Форточка чуть приоткрыта — пахнет морозом.");
+    return;
+  }
+  if(id==="floor"){
+    say("Пол","Сухой, чистый. Никаких проводов и тапочек на пути. При её головокружении это важно.");
+    return;
+  }
+  if(id==="call"){
+    say("Кнопка вызова","Работает. Она знает, где она. Это хорошо.");
+    return;
+  }
+  if(id==="chair"){
+    say("Стул","Можно придвинуть к кровати и просто посидеть рядом. Иногда этого достаточно.");
+    renderActs();
+    return;
+  }
+  if(id==="chart"){
+    say("Карта",`${patient.name}, ${patient.age} лет. ${patient.diagnosis} Риск падения: высокий. Режим — с помощью.`);
+    doAction("readChart");
+    addLog("Карта","Сверила диагноз и ограничения.");
+    tickTime();
+    renderActs();
+    return;
+  }
+  if(id==="phone"){
+    say("Телефон","Можно позвонить дежурному. Или ждать, пока позвонят тебе.");
+    renderActs();
+    return;
+  }
+  if(id==="notes"){
+    say("Журнал","Сюда пишут наблюдения и выполненные назначения.");
+    renderActs();
+    return;
+  }
+  if(id==="coffee"){
+    say("Кружка","Остывший кофе старшей. Кто-то уже давно на ногах.");
+    return;
+  }
+  if(id==="sink"){
+    say("Вы","Снимаешь кольца. Моешь руки тщательно: ладони, между пальцами, тыл, большие пальцы, кончики. Потом антисептик.");
+    S.hygiene=true;
+    doAction("hygiene");
+    addLog("Гигиена рук","Выполнена.");
+    tickTime();
+    toast("Руки обработаны");
+    renderActs();
+    return;
+  }
+  if(id==="tray"){
+    if(!S.hygiene){say("Вы","Сначала руки. Привычка.");return;}
+    say("Лоток","Тонометр, фонендоскоп, спирт, вата. Готово.");
+    doAction("tray");
+    renderActs();
+    return;
+  }
+  if(id==="cabinet"){
+    say("Шкаф","Перчатки, антисептик, стерильный материал. Сроки в порядке.");
+    return;
+  }
+  if(id==="door204"){go("ward");return;}
+  if(id==="board"){
+    say("Доска","График. Телефон реанимации. Напоминание про идентификацию пациентов.");
+    return;
+  }
+  if(id==="cart"){
+    say("Тележка","Чужая. Не трогаешь.");
+    return;
+  }
+  if(id==="windowHall"){
+    say("Вы","В конце коридора окно. За ним серое зимнее небо. Тихо.");
+    return;
+  }
+}
+
+/* ===== ACTIONS ===== */
+function renderActs(){
+  const box=document.getElementById("acts");
+  let acts=[];
+
+  if(S.eventActive){
+    if(S.eventActive.id==="dizzy"){
+      acts.push({t:"Быстро подойти и помочь сесть/лечь",d:"Безопасность сейчас важнее всего",urgent:true,f:()=>resolveDizzy()});
+      acts.push({t:"Крикнуть из коридора «я сейчас!»",d:"Но ты не рядом",danger:true,f:()=>{
+        changeTrust(-14,"Она ждала тебя рядом");
+        say(patient.name,"Я… уже присела. Страшно было.",true);
+        finishEvent("dizzy",false);
+      }});
+    }
+    if(S.eventActive.id==="phone"){
+      acts.push({t:"Взять трубку",d:"Это может быть важно",urgent:true,f:()=>resolvePhone()});
+      acts.push({t:"Пусть повисит, закончу здесь",d:"Риск пропустить что-то срочное",danger:true,f:()=>{
+        S.ignoredCall=true;
+        toast("Звонок сброшен","warn");
+        finishEvent("phone",false);
+        say("Вы","Ты продолжаешь. Через минуту телефон замолкает.");
+      }});
+    }
+    if(S.eventActive.id==="senior"){
+      acts.push({t:"Подойти к старшей",d:"Она зовёт",urgent:true,f:()=>resolveSenior()});
+    }
+  }
+
+  if(S.loc==="ward"&&S.talking&&!S.eventActive){
+    if(!S.identified){
+      acts.push({t:"Представиться и попросить её представиться",d:"Как положено",f:()=>{
+        say("Вы","Здравствуйте. Я ваша медсестра сегодня. Назовите, пожалуйста, своё полное имя и дату рождения.");
+        setTimeout(()=>{
+          say(patient.name,"Мария Сергеевна… 12 марта 1974-го. Лежу третий день.");
+          S.identified=true;doAction("identified");
+          changeTrust(10,"Она видит, что ты серьёзно");
+          addLog("Знакомство","Идентификация пройдена.");
+          tickTime();renderActs();
+        },900);
+      }});
+      acts.push({t:"Сразу спросить, как себя чувствует",d:"Быстрее, но без представления",danger:true,f:()=>{
+        say(patient.name,"Ну… вроде. А вы кто?");
+        S.identified=true;doAction("identified");
+        changeTrust(-8,"Не представились");
+        addLog("Знакомство","Без нормальной идентификации.");
+        tickTime();renderActs();
+      }});
+    }else if(!did("listened")){
+      acts.push({t:"Просто слушать",d:"Не перебивать, дать выговориться",f:()=>{
+        say(patient.name,"Когда встаю — всё плывёт. Особенно утром.");
+        setTimeout(()=>{
+          say(patient.name,"В туалет боюсь одна. Вчера у раковины чуть не упала. Стыдно как-то…");
+          patient.told.dizzy=true;patient.told.toilet=true;
+          doAction("listened");
+          changeTrust(13,"Она почувствовала, что её слышат");
+          addLog("Жалобы","Головокружение при вставании, боится ходить в туалет одна.");
+          tickTime();renderActs();
+        },1300);
+      }});
+      acts.push({t:"Сразу предложить измерить давление",d:"Можно упустить важное",f:()=>{
+        say(patient.name,"Давление? Можно… Только я ещё хотела сказать…");
+        doAction("listened");
+        changeTrust(-6,"Не дали договорить");
+        addLog("Жалобы","Частично. Не успела рассказать про туалет.");
+        tickTime();renderActs();
+      }});
+    }else{
+      if(!patient.told.night&&patient.trust>45){
+        acts.push({t:"Спросить про ночь",d:"Как спала",f:()=>{
+          say(patient.name,"Плохо спала. Голова тяжёлая. Наверное, давление скакало.");
+          patient.told.night=true;changeTrust(5);
+          addLog("Ночь","Плохо спала, голова тяжёлая.");
+          renderActs();
+        }});
+      }
+      if(!patient.told.lonely&&patient.trust>55){
+        acts.push({t:"Спросить, не одиноко ли ей",d:"Просто по-человечески",f:()=>{
+          say(patient.name,"…Немного. Дочка далеко, звонит редко. А здесь все занятые.");
+          patient.told.lonely=true;changeTrust(8,"Ей стало теплее");
+          addLog("Разговор","Соскучилась по близким.");
+          renderActs();
+        }});
+      }
+      if(!S.fallTalk){
+        acts.push({t:"Поговорить про риск падения",d:"Прямо и спокойно",f:()=>{
+          say("Вы","Из-за головокружения у вас высокий риск упасть. Пожалуйста, не вставайте без помощи. Кнопка рядом — зовите, я подойду.");
+          setTimeout(()=>{
+            say(patient.name,"Хорошо… Буду звать. Спасибо, что сказали. Спокойнее стало.");
+            S.fallTalk=true;doAction("fallTalk");
+            changeTrust(11,"Ей стало спокойнее");
+            addLog("Безопасность","Риск падения обсуждён.");
+            tickTime();renderActs();
+          },1100);
+        }});
+      }
+      if(!S.satWithHer){
+        acts.push({t:"Придвинуть стул и просто посидеть",d:"Без дел, просто рядом",f:()=>{
+          say("Вы","Придвигаешь стул. Садишься. Несколько минут просто тишина.");
+          setTimeout(()=>{
+            say(patient.name,"Спасибо… Что посидели. Редко кто так.");
+            S.satWithHer=true;changeTrust(9,"Простое человеческое внимание");
+            addLog("Присутствие","Посидела рядом.");
+            renderActs();
+          },1400);
+        }});
+      }
+      acts.push({t:"Объяснить план на ближайшее время",d:"Что будешь делать",f:()=>{
+        say("Вы","Сейчас посмотрю, всё ли безопасно, потом измерю давление. В туалет — только с помощью.");
+        setTimeout(()=>{
+          say(patient.name,"Спасибо. Так понятнее.");
+          changeTrust(6);renderActs();
+        },800);
+      }});
+    }
+  }
+
+  // Vitals
+  if((S.loc==="ward"||S.loc==="proc")&&S.identified&&!S.eventActive){
+    acts.push({t:"Измерить давление и пульс",d:S.hygiene||S.loc==="ward"?"Спокойно, по правилам":"Лучше сначала обработать руки",f:()=>{
+      if(S.loc==="proc"&&!S.hygiene){say("Вы","В процедурной — сначала руки.");return;}
+      const sys=136+Math.floor(Math.random()*22);
+      const dia=78+Math.floor(Math.random()*16);
+      const pulse=72+Math.floor(Math.random()*20);
+      patient.vitals={sys,dia,pulse,time:TIMES[Math.min(S.t,TIMES.length-1)]};
+      say("Вы",`Спокойно измеряешь. ${sys}/${dia} мм рт.ст., пульс ${pulse}. Говоришь ей результат.`);
+      doAction("vitals");
+      addLog("Показатели",`АД ${sys}/${dia}, пульс ${pulse}.`);
+      tickTime();
+      setTimeout(()=>{
+        say(patient.name,sys>=150?"Опять высоковато… Я же таблетки пила.":"Ну как? Можно потом до окна дойти?");
+        changeTrust(sys>=150?3:6);
+        renderActs();
+      },1100);
+    }});
+  }
+
+  if(S.loc==="post"&&!S.eventActive){
+    acts.push({t:"Записать в журнал",d:"То, что уже видела и слышала",f:()=>{
+      if(!did("listened")&&!patient.vitals){say("Вы","Пока почти нечего писать. Сначала к пациентке.");return;}
+      let t="204, Мария С. ";
+      if(did("listened"))t+="Жалобы на головокружение при вставании. ";
+      if(patient.vitals)t+=`АД ${patient.vitals.sys}/${patient.vitals.dia}, пульс ${patient.vitals.pulse}. `;
+      if(S.fallTalk)t+="Риск падения обсуждён.";
+      say("Вы","Пишешь: "+t);
+      doAction("chart");addLog("Запись",t);tickTime();toast("Запись сделана");renderActs();
+    }});
+    acts.push({t:"Позвонить врачу",d:"Коротко: ситуация, цифры, риск",f:()=>{
+      if(!patient.vitals){say("Вы","Без цифр доклад будет слабым. Сначала измерь.");return;}
+      const v=patient.vitals;
+      say("Вы",`Докладываешь: 204, головокружение при вставании. АД ${v.sys}/${v.dia}, пульс ${v.pulse}. Высокий риск падения.`);
+      S.phoneCalled=true;doAction("calledDoctor");
+      addLog("Звонок врачу",`Доложено АД ${v.sys}/${v.dia}, риск падения.`);
+      tickTime();toast("Врач принял информацию");renderActs();
+    }});
+  }
+
+  if(S.loc==="proc"&&!S.eventActive){
+    acts.push({t:"Подготовить тонометр и всё нужное",d:"Если руки уже обработаны",f:()=>{
+      if(!S.hygiene){say("Вы","Сначала раковина.");return;}
+      say("Вы","Всё готово. Можно идти к ней.");doAction("ready");renderActs();
+    }});
+  }
+
+  if(!S.eventActive){
+    acts.push({t:"Просто постоять и посмотреть",d:"Иногда это тоже нужно",f:()=>say("Вы","Тишина. Смена идёт. Можно кликнуть что-то или перейти в другую комнату.")});
+  }
+
+  box.innerHTML=acts.map((a,i)=>`<button class="act${a.danger?" danger":""}${a.urgent?" urgent":""}" data-i="${i}"><b>${a.t}</b><span>${a.d}</span></button>`).join("");
+  box.querySelectorAll(".act").forEach((btn,i)=>{btn.onclick=()=>acts[i].f();});
+}
+
+/* ===== EVENTS ===== */
+function showEventBanner(title,text){
+  document.getElementById("eventTitle").textContent=title;
+  document.getElementById("eventText").textContent=text;
+  document.getElementById("eventBanner").classList.add("on");
+}
+function hideEventBanner(){document.getElementById("eventBanner").classList.remove("on");}
+
+function triggerEvent(ev){
+  if(S.eventActive||S.eventResolved.has(ev.id))return;
+  S.eventActive=ev;
+  playAlertTone();
+  showEventBanner(ev.title,ev.text);
+  say(ev.who||"Ситуация",ev.say,true);
+  if(ev.forceLoc)go(ev.forceLoc);
+  else{renderHots();renderActs();}
+}
+function finishEvent(id,success){
+  S.eventResolved.add(id);S.eventActive=null;hideEventBanner();
+  if(success)toast("Ситуация взята под контроль");
+  renderHots();renderActs();
+}
+
+function resolveDizzy(){
+  if(S.loc!=="ward"){
+    go("ward");
+    setTimeout(()=>{say("Вы","Ты быстро входишь. Она держится за край тумбочки, бледная.");setTimeout(resolveDizzy,600);},400);
+    return;
+  }
+  S.talking=true;
+  document.getElementById("patientWrap").classList.add("show");
+  say("Вы","Аккуратно помогаешь ей сесть, ноги чуть приподняты. Говоришь спокойно: «Я рядом. Дышите.»");
+  setTimeout(()=>{
+    say(patient.name,"Спасибо… Страшно было. Голова закружилась, когда захотела дойти…");
+    changeTrust(16,"Ты оказалась рядом вовремя");
+    patient.dizzyEpisode=true;doAction("helpedDizzy");
+    addLog("Эпизод головокружения","Помогла сесть, осталась рядом.");
+    tickTime(2);finishEvent("dizzy",true);
+    setTimeout(()=>{
+      say(patient.name,"Теперь точно не встану одна. Буду звать.");
+      S.fallTalk=true;doAction("fallTalk");renderActs();
+    },900);
+  },1500);
+}
+
+function resolvePhone(){
+  say("Телефон","Дежурный врач: «Как там 204? Давление снимали? Есть жалобы?»");
+  setTimeout(()=>{
+    if(patient.vitals){
+      const v=patient.vitals;
+      say("Вы",`Отвечаешь: АД ${v.sys}/${v.dia}, пульс ${v.pulse}. Головокружение при вставании, риск падения высокий.`);
+      doAction("calledDoctor");S.phoneCalled=true;
+      addLog("Звонок (входящий)","Доложила показатели и риски.");
+      changeTrust(4);
+    }else{
+      say("Вы","Пока только жалобы на головокружение. Показатели ещё не сняты. Сейчас займусь.");
+      addLog("Звонок (входящий)","Сообщила, что показатели ещё не сняты.");
+    }
+    tickTime();finishEvent("phone",true);
+  },1000);
+}
+
+function resolveSenior(){
+  say("Старшая","Туда-сюда не бегай без толку. 204 — твоя зона. Если что — сразу ко мне. И руки не забывай.");
+  setTimeout(()=>{
+    say("Старшая","Всё, работай. Я на посту.");
+    doAction("seniorTalk");addLog("Старшая","Напомнила про зону ответственности.");
+    tickTime();finishEvent("senior",true);
+  },1100);
+}
+
+const EVENTS=[
+  {id:"dizzy",title:"Вызов из палаты",text:"Мария Сергеевна нажала кнопку. Головокружение.",who:"Кнопка вызова",say:"Палата 204… кнопка. Она зовёт.",forceLoc:null,minTime:3,weight:3},
+  {id:"phone",title:"Входящий звонок",text:"На посту звонит телефон.",who:"Телефон",say:"На посту звонит телефон. Можно взять или продолжить то, что делаешь.",forceLoc:null,minTime:2,weight:2},
+  {id:"senior",title:"Старшая зовёт",text:"Старшая медсестра хочет тебя видеть.",who:"Старшая",say:"Эй. Подойди на минуту.",forceLoc:"post",minTime:4,weight:1}
+];
+
+function scheduleNextEvent(){
+  if(!S.started||S.eventActive)return;
+  clearTimeout(S.eventTimer);
+  const delay=16000+Math.random()*24000;
+  S.eventTimer=setTimeout(()=>{
+    if(S.eventActive||!S.started)return;
+    const available=EVENTS.filter(e=>!S.eventResolved.has(e.id)&&S.t>=e.minTime);
+    if(!available.length)return;
+    const total=available.reduce((s,e)=>s+e.weight,0);
+    let r=Math.random()*total,chosen=available[0];
+    for(const e of available){r-=e.weight;if(r<=0){chosen=e;break;}}
+    if(chosen.id==="dizzy"&&S.fallTalk&&Math.random()<0.4){scheduleNextEvent();return;}
+    triggerEvent(chosen);
+    setTimeout(scheduleNextEvent,28000);
+  },delay);
+}
+
+/* ===== END & START ===== */
+function tryEnd(){
+  if(S.eventActive){toast("Сначала разберись с текущей ситуацией","alert");return;}
+  const important=["identified","listened","vitals"].filter(a=>did(a)).length;
+  if(important<2){toast("Ты почти ничего не успела сделать с пациенткой","warn");say("Вы","Рано. Хотя бы познакомься, послушай и сними показатели.");return;}
+  const good=patient.trust>=58&&(S.fallTalk||did("helpedDizzy"))&&patient.vitals;
+  say(patient.name,good?"Удачной вам смены. Вы заходили — мне стало легче. Правда.":"Ну… ладно. Если что — позову.");
+  addLog("Конец смены",`Доверие: ${patient.trust}. Действий: ${S.actions.size}.`);
+
+  setTimeout(()=>{
+    document.getElementById("cover").classList.remove("hid");
+    const h1=document.querySelector("#cover h1");
+    const p=document.querySelector("#cover p");
+    const btn=document.querySelector("#cover .btn.main");
+    if(good&&!S.ignoredCall){
+      h1.textContent="Смена прошла по-настоящему";
+      p.textContent=`Ты была рядом, когда нужно. Слушала. Реагировала. Пациентке спокойнее. Доверие: ${patient.trust}. Так и ощущается нормальный день.`;
+    }else if(good){
+      h1.textContent="Смена закончилась";
+      p.textContent="Основное сделано. Были шероховатости, но Мария Сергеевна тебе доверяет.";
+    }else{
+      h1.textContent="Смена закончилась";
+      p.textContent="Ты побывала здесь. Не всё успела или не на всё отреагировала вовремя. Это тоже опыт.";
+    }
+    btn.textContent="Ещё одна смена";
+  },1200);
+}
+
+function startShift(){
+  document.getElementById("cover").classList.add("hid");
+  S={loc:"ward",t:0,log:[],talking:false,hygiene:false,identified:false,fallTalk:false,started:true,eventActive:null,eventResolved:new Set(),actions:new Set(),phoneCalled:false,ignoredCall:false,timeTimer:null,eventTimer:null,satWithHer:false};
+  patient.trust=42;patient.mood="тревожна";
+  patient.told={dizzy:false,toilet:false,night:false,lonely:false};
+  patient.vitals=null;patient.dizzyEpisode=false;
+  updateTrust();setClock();hideEventBanner();
+  go("ward");
+  say("Старшая","Доброе утро. 204 — твоя. Головокружения, высокий риск падения. Начни с неё. Если что — я на посту.");
+  setTimeout(()=>toast("Можно включить звук кнопкой 🔊"),1600);
+  scheduleNextEvent();
+  clearInterval(S.timeTimer);
+  S.timeTimer=setInterval(()=>{if(S.started&&!S.eventActive&&Math.random()<0.25)tickTime(0);},50000);
+}
+
+function openLog(){
+  const list=document.getElementById("logList");
+  if(!S.log.length)list.innerHTML="<p style='color:var(--muted)'>Пока пусто.</p>";
+  else list.innerHTML=S.log.map(l=>`<div class="item"><b>${l.time} — ${l.title}</b><p>${l.body}</p></div>`).join("");
+  document.getElementById("logModal").classList.add("on");
+}
+function closeLog(){document.getElementById("logModal").classList.remove("on");}
+function openCard(){
+  const c=document.getElementById("cardContent");
+  c.innerHTML=`
+    <div class="item"><b>${patient.name}, ${patient.age} лет</b><p>Палата ${patient.room}</p></div>
+    <div class="item"><b>Диагноз</b><p>${patient.diagnosis}</p></div>
+    <div class="item"><b>Аллергии</b><p>${patient.allergies}</p></div>
+    <div class="item"><b>Риск падения</b><p>${patient.fallRisk}</p></div>
+    <div class="item"><b>Назначения</b><p>${patient.orders}</p></div>
+    ${patient.vitals?`<div class="item"><b>Последние показатели</b><p>АД ${patient.vitals.sys}/${patient.vitals.dia}, пульс ${patient.vitals.pulse} (${patient.vitals.time})</p></div>`:""}
+  `;
+  document.getElementById("cardModal").classList.add("on");
+}
+function closeCard(){document.getElementById("cardModal").classList.remove("on");}
+
+updateTrust();setClock();
+</script>
+</body>
+</html>
